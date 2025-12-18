@@ -1,0 +1,78 @@
+@using ToDoList.Models 
+
+@model List<ToDoItem>
+
+@{
+    ViewData["Title"] = "My Todo List";
+}
+
+<div class="container mt-4">
+    <h1>📝 My Todo List</h1>
+    
+    <div class="mb-3">
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Add New Task
+        </a>
+    </div>
+    
+    @if (Model ==null || !Model.Any())
+    {
+        <div class="alert alert-info">
+            No tasks yet. Create your first task!
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var item in Model)
+            {
+                <div class="col-md-6 mb-3">
+                    <div class="card @(item.IsCompleted ? "border-success" : "border-primary")">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h5 class="card-title">
+                                        @if (item.IsCompleted)
+                                        {
+                                            <span class="text-success">✓</span>
+                                        }
+                                        @item.Title
+                                    </h5>
+                                    <p class="card-text text-muted">@item.Description</p>
+                                    
+                                    <div class="small">
+                                        <span class="badge bg-secondary">
+                                            Created: @item.CreatedDate.ToString("MMM dd, yyyy")
+                                        </span>
+                                        @if (item.DueDate.HasValue)
+                                        {
+                                            <span class="badge @(item.DueDate < DateTime.Now ? "bg-danger" : "bg-warning")">
+                                                Due: @item.DueDate.Value.ToString("MMM dd, yyyy")
+                                            </span>
+                                        }
+                                    </div>
+                                </div>
+                                
+                                <div class="btn-group">
+                                    <form method="post" asp-action="ToggleComplete" class="d-inline">
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <button type="submit" class="btn btn-sm @(item.IsCompleted ? "btn-outline-secondary" : "btn-outline-success")">
+                                            @(item.IsCompleted ? "Undo" : "Complete")
+                                        </button>
+                                    </form>
+                                    
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">
+                                        Edit
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">
+                                        Delete
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
